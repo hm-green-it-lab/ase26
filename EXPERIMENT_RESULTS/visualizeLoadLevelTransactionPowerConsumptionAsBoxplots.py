@@ -710,6 +710,14 @@ def collect_data_by_load_level(trim_seconds=0, scenario_suffixes=None, included_
                     log_files = list(scenario_dir.glob('**/docker_compose_logs_*.txt'))
                     tool_suffix = scenario_name.split('_')[-1]
                     procfs_files = list(scenario_dir.glob(f'**/procfs_*_{tool_suffix}*.csv'))
+                    # VM scenarios contain both a host-side and a guest-side procfs
+                    # capture; select the guest one (as process_docker_otjae does) so
+                    # the transaction power uses the same basis as the process power.
+                    if "spring_vm" in scenario_dir.name:
+                        procfs_files = [
+                            f for f in procfs_files
+                            if Path(f).name.count("_vm_") >= 2
+                        ]
                     experiment_log_path = scenario_dir / 'logs' / 'experiment_log.jsonl'
                     service_pids = extract_service_pids(str(experiment_log_path)) if experiment_log_path.exists() else []
                     if log_files and procfs_files and service_pids:
@@ -963,6 +971,14 @@ def main():
                     lfs = list(scenario_dir.glob('**/docker_compose_logs_*.txt'))
                     tool_suffix = scenario_name.split('_')[-1]
                     pfs = list(scenario_dir.glob(f'**/procfs_*_{tool_suffix}*.csv'))
+                    # VM scenarios contain both a host-side and a guest-side procfs
+                    # capture; select the guest one (as process_docker_otjae does) so
+                    # the transaction power uses the same basis as the process power.
+                    if "spring_vm" in scenario_dir.name:
+                        pfs = [
+                            f for f in pfs
+                            if Path(f).name.count("_vm_") >= 2
+                        ]
                     elp = scenario_dir / 'logs' / 'experiment_log.jsonl'
                     spids = extract_service_pids(str(elp)) if elp.exists() else []
                     if lfs and pfs and spids:
